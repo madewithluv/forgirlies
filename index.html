@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en" class="text-base">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="page-title">Personal Space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Outfit', sans-serif;
+    }
+    .water-fill {
+      transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid rgba(243, 232, 225, 0.9);
+      box-shadow: 0 4px 25px -4px rgba(217, 119, 149, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 8px 30px -4px rgba(217, 119, 149, 0.1);
+    }
+    .dark .glass-card {
+      background: rgba(30, 30, 35, 0.95);
+      border: 1px solid rgba(50, 50, 60, 0.9);
+      box-shadow: 0 4px 25px -4px rgba(0, 0, 0, 0.3);
+    }
+    .nav-btn.active {
+      background: #E07A93;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(224, 122, 147, 0.25);
+    }
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .cal-day:hover {
+      background-color: rgba(243, 244, 246, 0.5);
+    }
+    .dark .cal-day:hover {
+      background-color: rgba(50, 50, 60, 0.8);
+    }
+    .cal-day.active-day {
+      background-color: #E07A93;
+      color: #fff;
+    }
+
+    /* Tarot Mystical Animations */
+    @keyframes tarotGlow {
+      0% { box-shadow: 0 0 5px rgba(224, 122, 147, 0.2), inset 0 0 10px rgba(224, 122, 147, 0.1); }
+      50% { box-shadow: 0 0 20px rgba(224, 122, 147, 0.6), inset 0 0 15px rgba(224, 122, 147, 0.3); }
+      100% { box-shadow: 0 0 5px rgba(224, 122, 147, 0.2), inset 0 0 10px rgba(224, 122, 147, 0.1); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(10px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .tarot-card-reveal {
+      animation: floatUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards, tarotGlow 3s infinite ease-in-out;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F3D2C1;
+      border-radius: 10px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #4A4A55;
+    }
+  </style>
+</head>
+<body class="bg-[#FDFBF7] dark:bg-[#121215] text-stone-700 dark:text-stone-300 min-h-screen p-4 md:p-8 flex flex-col items-center transition-colors duration-300">
+
+  <!-- Header with Customizable Space Name & Theme Toggle -->
+  <header class="w-full max-w-5xl flex flex-col lg:flex-row items-center justify-between mb-8 gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 bg-pink-50 dark:bg-pink-950/60 text-pink-500 dark:text-pink-300 px-3.5 py-1 rounded-full text-xs font-semibold mb-1 border border-pink-100 dark:border-pink-900/50 shadow-sm">
+        <span id="current-date">Today</span> ✨
+      </div>
+      <div class="flex items-center gap-2">
+        <h1 id="space-title-display" class="text-2xl md:text-3xl font-bold text-stone-800 dark:text-stone-100 font-heading tracking-tight">My Personal Space 🩰</h1>
+        <button onclick="enableSpaceNameEdit()" class="text-sm text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition" title="Rename space">✏️</button>
+      </div>
+      <!-- Inline Name Edit Container -->
+      <div id="space-title-edit" class="hidden flex items-center gap-2 mt-1">
+        <input type="text" id="space-title-input" placeholder="Name your space..." class="px-3.5 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-xl bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 w-52 font-medium">
+        <button onclick="saveSpaceName()" class="bg-[#E07A93] text-white text-sm font-semibold px-3.5 py-2 rounded-xl hover:bg-[#cf6882] shadow-sm transition">Save</button>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+      <!-- Minimalist Sun/Moon Toggle Button -->
+      <button onclick="toggleDarkMode()" id="theme-toggle-btn" class="glass-card w-11 h-11 rounded-2xl text-lg flex items-center justify-center hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shadow-sm shrink-0" title="Toggle Theme">
+        <span id="theme-icon">🌙</span>
+      </button>
+
+      <!-- Navigation Bar -->
+      <nav class="glass-card p-1.5 rounded-2xl flex items-center gap-1 shadow-sm overflow-x-auto max-w-full">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active px-4 py-2.5 rounded-xl text-sm font-semibold transition shrink-0">
+          ☁️ Dashboard
+        </button>
+        <button onclick="switchTab('focus')" id="nav-focus" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          ⏳ Focus Timer
+        </button>
+        <button onclick="switchTab('wellness')" id="nav-wellness" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🐾 Companion & Water
+        </button>
+        <button onclick="switchTab('finance')" id="nav-finance" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          💸 Finance
+        </button>
+        <button onclick="switchTab('notes')" id="nav-notes" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          📝 Mind Release
+        </button>
+        <button onclick="switchTab('academics')" id="nav-academics" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          📚 Study & Prep
+        </button>
+        <button onclick="switchTab('wishlist')" id="nav-wishlist" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🛍️ Wishlist & Eyes On
+        </button>
+        <button onclick="switchTab('gifts')" id="nav-gifts" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🎁 Gift Options
+        </button>
+        <button onclick="switchTab('meals')" id="nav-meals" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🍽️ Meals
+        </button>
+        <button onclick="switchTab('tarot')" id="nav-tarot" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🔮 Tarot Sanctuary
+        </button>
+        <button onclick="switchTab('skincare')" id="nav-skincare" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          🧴 Skincare Routine
+        </button>
+        <button onclick="switchTab('expiry')" id="nav-expiry" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 dark:text-stone-400 hover:bg-pink-50/60 dark:hover:bg-stone-800 transition shrink-0">
+          ⏳ Expiry Tracker
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN VIEW CONTAINER -->
+  <main class="w-full max-w-5xl space-y-6">
+
+    <!-- Greeting Banner & Quick Hydration Widget -->
+    <div id="greeting-banner" class="glass-card p-6 rounded-3xl flex flex-col md:flex-row items-center justify-between bg-gradient-to-r from-pink-50/60 via-stone-50 to-pink-50/30 dark:from-pink-950/20 dark:via-stone-900/40 dark:to-pink-950/10 gap-4">
+      <div class="space-y-1">
+        <span class="text-xs font-bold text-pink-500 dark:text-pink-400 tracking-wider uppercase">Welcome back</span>
+        <h2 id="greeting-text" class="text-xl md:text-2xl font-bold text-stone-800 dark:text-stone-100 font-heading">Hello, Gorgeous 🩰</h2>
+        <p id="greeting-sub" class="text-sm text-stone-500 dark:text-stone-400 font-medium">Hope you have a wonderfully productive and cozy day ahead.</p>
+      </div>
+
+      <!-- Quick Hydration Bar Widget -->
+      <div class="bg-white/90 dark:bg-stone-800/90 border border-sky-100 dark:border-sky-900/40 p-4 rounded-2xl shadow-sm flex items-center gap-4 shrink-0 w-full md:w-auto justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-12 border-2 border-sky-200 dark:border-sky-800 rounded-b-xl rounded-t-lg bg-sky-50 dark:bg-sky-950/50 overflow-hidden relative flex flex-col justify-end">
+            <div id="quick-water-fill" class="w-full bg-sky-300 dark:bg-sky-600 transition-all duration-300" style="height: 0%;"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-stone-600 dark:text-stone-300 flex items-center gap-1">
+              <span>💧</span> <strong>Hydration Jar</strong>
+            </div>
+            <div id="quick-water-count" class="text-sm font-bold text-sky-600 dark:text-sky-400">0 / 8 Glasses</div>
+          </div>
+        </div>
+        <button onclick="addGlass()" class="bg-sky-400 hover:bg-sky-500 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+          + Drink
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-1 gap-6">
+        
+        <!-- Daily Tasks Card -->
+        <div class="glass-card p-6 rounded-3xl flex flex-col justify-between shadow-md">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-base font-bold text-stone-800 dark:text-stone-100 font-heading text-base md:text-lg">✨ <strong>Daily Priority Tasks</strong></h2>
+              <span id="task-stats" class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-500 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">0/0 Done</span>
+            </div>
+            <div class="flex gap-2 mb-3">
+              <input type="text" id="todo-input" placeholder="Add a task..." class="w-full px-4 py-3 rounded-xl bg-stone-50/80 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-pink-200 text-sm font-medium">
+              <button onclick="addTodo()" class="bg-[#E07A93] hover:bg-[#cf6882] text-white px-5 py-3 rounded-xl font-semibold transition text-sm shadow-sm">
+                Add
+              </button>
+            </div>
+            <ul id="todo-list" class="space-y-2.5 overflow-y-auto max-h-48 pr-1"></ul>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Today's Skincare Routine Quick Box on Dashboard -->
+      <div class="glass-card p-6 rounded-3xl space-y-4 shadow-md">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center gap-2">
+            <h3 class="text-base font-bold text-stone-800 dark:text-stone-100 font-heading">🧴 <strong>Today's Skincare Check-In</strong></h3>
+            <span id="dashboard-today-label" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-3 py-0.5 rounded-full font-bold shadow-sm">Today ✨</span>
+          </div>
+          <button onclick="switchTab('skincare')" class="text-xs text-pink-500 hover:text-pink-600 dark:hover:text-pink-400 font-semibold underline">Edit Routine ➔</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- AM Steps -->
+          <div class="bg-pink-50/40 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/40 p-4 rounded-2xl space-y-2 shadow-sm">
+            <div class="text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
+              <span>☀️</span> <strong>AM Glow Steps</strong>
+            </div>
+            <ul id="dash-am-list" class="space-y-1.5"></ul>
+          </div>
+          <!-- PM Steps -->
+          <div class="bg-pink-50/40 dark:bg-pink-950/20 border border-pink-100 dark:border-pink-900/40 p-4 rounded-2xl space-y-2 shadow-sm">
+            <div class="text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
+              <span>🌙</span> <strong>PM Wind-Down Steps</strong>
+            </div>
+            <ul id="dash-pm-list" class="space-y-1.5"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: SEPARATED FOCUS TIMER -->
+    <section id="tab-focus" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-xl mx-auto flex flex-col justify-between text-center space-y-6 shadow-md">
+        <div>
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">⏳ <strong>Pomodoro Focus Sanctuary</strong></h3>
+            <span id="timer-mode" class="text-xs bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 font-semibold px-3 py-1 rounded-full border border-amber-100 dark:border-amber-900/40 shadow-sm">Focus (25m)</span>
+          </div>
+          <p class="text-xs text-stone-400 mb-6 font-medium">Completely separated focus environment for deep work.</p>
+          <div class="my-6">
+            <div id="timer-display" class="text-6xl font-bold font-heading text-stone-800 dark:text-stone-100 tracking-wider">25:00</div>
+          </div>
+        </div>
+        <div class="flex gap-2 w-full">
+          <button id="timer-start-btn" onclick="toggleTimer()" class="w-full bg-amber-400 hover:bg-amber-500 text-white font-semibold py-3.5 rounded-2xl transition text-sm shadow-sm">
+            Start Focus
+          </button>
+          <button onclick="resetTimer()" class="bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 dark:text-stone-300 font-semibold px-6 py-3.5 rounded-2xl transition text-sm shadow-sm">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WELLNESS -->
+    <section id="tab-wellness" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Animal Companion Card -->
+        <div class="glass-card p-6 rounded-3xl flex flex-col justify-between items-center text-center shadow-md">
+          <div class="w-full">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-xs font-bold text-stone-400">Pocket Companion</span>
+              <select id="animal-select" onchange="changeAnimalType()" class="text-xs bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2.5 py-1 font-semibold text-stone-600 dark:text-stone-300 outline-none">
+                <option value="🐻">Bear 🐻</option>
+                <option value="🐱">Cat 🐱</option>
+                <option value="🐰">Bunny 🐰</option>
+                <option value="🦊">Fox 🦊</option>
+              </select>
+            </div>
+
+            <div id="animal-avatar" class="w-24 h-24 bg-pink-50/80 dark:bg-pink-950/40 border border-pink-100 dark:border-pink-900/40 rounded-3xl flex items-center justify-center text-5xl mx-auto mb-3 shadow-inner">
+              🐻
+            </div>
+            
+            <div id="companion-display" class="flex items-center justify-center gap-2 mb-1">
+              <h2 id="companion-name" class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">Barnaby</h2>
+              <button onclick="enableCompanionEdit()" class="text-sm text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition">✏️</button>
+            </div>
+
+            <div id="companion-edit" class="hidden flex items-center justify-center gap-1.5 mb-2">
+              <input type="text" id="companion-input" placeholder="Companion name..." class="px-3.5 py-2 text-sm border border-stone-200 dark:border-stone-700 rounded-xl bg-stone-50 dark:bg-stone-800 text-stone-800 dark:text-stone-100 w-40 text-center font-medium">
+              <button onclick="saveCompanionName()" class="bg-[#E07A93] text-white text-sm font-semibold px-3.5 py-2 rounded-xl hover:bg-[#cf6882] shadow-sm transition">Save</button>
+            </div>
+          </div>
+
+          <div class="w-full mt-4">
+            <div class="p-4 rounded-2xl bg-pink-50/50 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/40 text-sm text-pink-800 dark:text-pink-300 font-medium mb-4 shadow-sm" id="companion-dialogue">
+              Ready to keep you company whenever you are!
+            </div>
+            <div class="flex gap-2 w-full">
+              <button onclick="interactCompanion('pet')" class="w-1/2 bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 py-3 rounded-xl text-sm font-semibold shadow-sm transition">
+                🐾 Pet
+              </button>
+              <button onclick="interactCompanion('feed')" class="w-1/2 bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 py-3 rounded-xl text-sm font-semibold shadow-sm transition">
+                🍯 Feed
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hydration Tracker Card -->
+        <div class="glass-card p-6 rounded-3xl flex flex-col justify-between shadow-md">
+          <div>
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-base font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+                <span class="text-sky-400">💧</span> <strong>Hydration Jar</strong>
+              </h2>
+              <span class="text-xs bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 font-semibold px-3 py-1 rounded-full border border-sky-100 dark:border-sky-900/40 shadow-sm" id="water-streak">0 Day Streak</span>
+            </div>
+            <div class="relative w-32 h-40 border-4 border-sky-100 dark:border-sky-900/40 rounded-b-3xl rounded-t-2xl mx-auto my-4 bg-sky-50/30 dark:bg-sky-950/20 overflow-hidden flex flex-col justify-end shadow-inner">
+              <div id="water-fill-bar" class="water-fill w-full bg-sky-300/80 dark:bg-sky-600/80 flex items-center justify-center text-xs text-sky-900 dark:text-sky-100 font-bold" style="height: 0%;">
+                <span id="jar-percentage"></span>
+              </div>
+            </div>
+            <div class="text-center my-2">
+              <div id="water-count" class="text-xl font-bold text-stone-800 dark:text-stone-100 font-heading">0 / 8 Glasses</div>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="addGlass()" class="w-full bg-sky-400 hover:bg-sky-500 text-white font-semibold py-3.5 rounded-2xl transition text-sm shadow-sm">
+              + Drink Glass
+            </button>
+            <button onclick="resetWater()" class="bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-500 dark:text-stone-300 font-semibold px-4 py-3.5 rounded-2xl transition text-sm shadow-sm">
+              Reset
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 3: FINANCE -->
+    <section id="tab-finance" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        
+        <!-- Header & Currency Selector -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">💸 <strong>Expense Tracker</strong></h3>
+            <span class="text-xs text-stone-400 font-medium">Tracking 1 Year of Financial History</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="currency-select" onchange="changeCurrency()" class="text-xs bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-3 py-2 font-bold text-stone-700 dark:text-stone-200 outline-none shadow-sm">
+              <option value="₹">₹ INR (Indian Rupee)</option>
+              <option value="$">$ USD (US Dollar)</option>
+              <option value="€">€ EUR (Euro)</option>
+              <option value="£">£ GBP (British Pound)</option>
+              <option value="¥">¥ JPY (Japanese Yen)</option>
+              <option value="A$">A$ AUD (Australian Dollar)</option>
+              <option value="C$">C$ CAD (Canadian Dollar)</option>
+              <option value="CHF">CHF (Swiss Franc)</option>
+              <option value="HK$">HK$ HKD (Hong Kong Dollar)</option>
+              <option value="S$">S$ SGD (Singapore Dollar)</option>
+              <option value="NZ$">NZ$ NZD (New Zealand Dollar)</option>
+              <option value="₩">₩ KRW (South Korean Won)</option>
+              <option value="R$">R$ BRL (Brazilian Real)</option>
+              <option value="Mex$">Mex$ MXN (Mexican Peso)</option>
+              <option value="R">R ZAR (South African Rand)</option>
+              <option value="AED">AED (UAE Dirham)</option>
+              <option value="SAR">SAR (Saudi Riyal)</option>
+            </select>
+            <span id="net-balance" class="text-sm font-bold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 px-3.5 py-2 rounded-full border border-emerald-100 dark:border-emerald-900/40 shadow-sm">Total: ₹0</span>
+          </div>
+        </div>
+
+        <!-- Add Expense Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="date" id="expense-date-input" class="px-3.5 py-3 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-200 sm:col-span-1 shadow-sm">
+          <input type="text" id="money-desc" placeholder="Expense description..." class="px-4 py-3 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-200 sm:col-span-2 shadow-sm">
+          <input type="text" id="money-amount" placeholder="Amount / Math (e.g. 100+200)" class="px-3.5 py-3 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-200 shadow-sm">
+        </div>
+        <button onclick="addExpense()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3.5 rounded-2xl font-semibold transition text-sm shadow-sm">
+          + Add Expense Entry
+        </button>
+
+        <!-- Spending Calendar -->
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-5 rounded-2xl space-y-4 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h4 id="cal-month-title" class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading">Calendar View</h4>
+            <div class="flex gap-1">
+              <button onclick="changeMonth(-1)" class="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 shadow-sm">◀</button>
+              <button onclick="changeMonth(1)" class="bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-700 px-3 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 shadow-sm">▶</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 text-center text-xs font-bold text-stone-400">
+            <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          
+          <div class="pt-3 border-t border-stone-200/60 dark:border-stone-800">
+            <div class="flex justify-between items-center text-sm font-semibold text-stone-700 dark:text-stone-300 mb-2">
+              <span id="selected-day-label">Selected Day Total</span>
+              <span id="selected-day-amount" class="text-emerald-600 dark:text-emerald-400 font-bold">₹0</span>
+            </div>
+            <ul id="selected-day-list" class="space-y-2 max-h-32 overflow-y-auto pr-1"></ul>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/40 dark:bg-emerald-950/20 border border-emerald-100 dark:border-emerald-900/40 p-5 rounded-2xl space-y-2 shadow-sm">
+          <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-300 font-heading flex items-center gap-1.5">
+            <span>💡</span> <strong>1-Year Spending Insights & Summary</strong>
+          </h4>
+          <div id="finance-insights" class="text-sm text-emerald-800/90 dark:text-emerald-200/90 leading-relaxed font-medium">
+            No spending recorded yet. Add your expenses to see daily averages and totals!
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-stone-700 dark:text-stone-300 font-heading mb-2">All Logged Expenses</h4>
+          <ul id="expense-list" class="space-y-2.5 overflow-y-auto max-h-48 pr-1"></ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 4: MIND RELEASE -->
+    <section id="tab-notes" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-xl mx-auto space-y-5 shadow-md">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">📝 <strong>Mind Release Journal</strong></h3>
+            <p class="text-xs text-stone-400 font-medium">Clear your head. Let it go. Leave nothing behind.</p>
+          </div>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-500 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Zero Storage</span>
+        </div>
+
+        <div class="bg-pink-50/60 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/40 p-4 rounded-2xl space-y-1.5 text-sm text-stone-600 dark:text-stone-300 leading-relaxed shadow-sm">
+          <div class="font-bold text-pink-900 dark:text-pink-300 flex items-center gap-1"><span>✨</span> Safe Space for Pure Release</div>
+          <p class="font-medium">This space is entirely for you to type out raw, unfiltered thoughts, vent frustrations, or clear mental clutter. <b>Nothing you write here is saved or stored anywhere.</b> When you are ready to let go, click <b>Wipe Off</b> to instantly and permanently destroy your text.</p>
+        </div>
+
+        <div class="bg-stone-50 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-stone-700 dark:text-stone-300 flex items-center gap-1"><span>🧸</span> Journaling Help Buddy</span>
+            <button onclick="generateJournalPrompt()" class="text-xs bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 font-semibold px-3 py-1.5 rounded-xl transition shadow-sm">
+              ✨ Give me a prompt
+            </button>
+          </div>
+          <div id="journal-prompt-text" class="text-sm text-stone-500 dark:text-stone-400 italic font-medium">
+            Click the button above whenever your mind goes blank or you need a gentle spark to start writing!
+          </div>
+        </div>
+
+        <textarea id="journal-input" placeholder="Type your unfiltered thoughts here... When finished, tap 'Wipe Off' to release it completely." class="w-full h-56 p-4 text-base bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-200 resize-none font-medium text-stone-700 dark:text-stone-100 leading-relaxed shadow-sm"></textarea>
+
+        <button onclick="wipeOffJournal()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-2xl font-semibold transition text-sm shadow-sm flex items-center justify-center gap-1.5">
+          <span>🗑️</span> Wipe Off & Release Completely
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACADEMICS -->
+    <section id="tab-academics" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto shadow-md">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">📚 <strong>Study & Task Goals</strong></h3>
+          <span class="text-xs bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 font-semibold px-3 py-1 rounded-full border border-indigo-100 dark:border-indigo-900/40 shadow-sm">General Prep & Syllabus</span>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+          <input type="text" id="study-input" placeholder="Add study topic, exam prep target, or learning goal..." class="w-full px-4 py-3 rounded-2xl bg-stone-50 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-200 shadow-sm">
+          <button onclick="addStudyTask()" class="bg-indigo-500 hover:bg-indigo-600 text-white px-5 py-3 rounded-2xl font-semibold transition text-sm shadow-sm">
+            Add Topic
+          </button>
+        </div>
+
+        <ul id="study-list" class="space-y-2.5 overflow-y-auto max-h-64 pr-1"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 6: WISHLIST -->
+    <section id="tab-wishlist" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">🛍️ <strong>Things I'm Eying On</strong></h3>
+            <p class="text-xs text-stone-400 font-medium">Structured sections for everything on your wishlist.</p>
+          </div>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Organized Finds</span>
+        </div>
+
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-3 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="wishlist-category" class="px-3.5 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+              <option value="makeup">💄 Makeup</option>
+              <option value="clothing">👗 Clothing</option>
+              <option value="home">🏠 Home</option>
+              <option value="accessories">💍 Accessories</option>
+              <option value="study">📚 Study</option>
+              <option value="other">✨ Other</option>
+            </select>
+            <input type="text" id="wishlist-name" placeholder="Item name..." class="px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          </div>
+          <input type="text" id="wishlist-link" placeholder="URL link (optional, https://...)" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          <button onclick="addWishlistItem()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-xl font-semibold transition text-sm shadow-sm">
+            + Add Wishlist Item
+          </button>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>💄 Makeup</span> <span id="count-makeup" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-makeup" class="space-y-2"></ul>
+          </div>
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>👗 Clothing</span> <span id="count-clothing" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-clothing" class="space-y-2"></ul>
+          </div>
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>🏠 Home</span> <span id="count-home" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-home" class="space-y-2"></ul>
+          </div>
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>💍 Accessories</span> <span id="count-accessories" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-accessories" class="space-y-2"></ul>
+          </div>
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>📚 Study</span> <span id="count-study" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-study" class="space-y-2"></ul>
+          </div>
+          <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-2 shadow-sm">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-2">
+              <span>✨ Other</span> <span id="count-other" class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-2 py-0.5 rounded-full font-semibold shadow-sm">0</span>
+            </h4>
+            <ul id="list-other" class="space-y-2"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: GIFT OPTIONS SECTION -->
+    <section id="tab-gifts" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">🎁 <strong>Gift Options</strong></h3>
+            <p class="text-xs text-stone-400 font-medium">Simple gift ideas organized by person name with link support.</p>
+          </div>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Gift Hub</span>
+        </div>
+
+        <!-- Add Person / Gift Form -->
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-3 shadow-sm">
+          <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading">Add Gift Idea</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="gift-person-name" placeholder="Person name (e.g., Sarah)..." class="px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+            <input type="text" id="gift-idea-text" placeholder="Gift idea (e.g., Perfume, Book)..." class="px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          </div>
+          <input type="text" id="gift-link-input" placeholder="URL link (optional, https://...)" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          <button onclick="addGiftOption()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-xl font-semibold transition text-sm shadow-sm">
+            + Add Gift Option
+          </button>
+        </div>
+
+        <!-- Accordion Container for People & Expanded Gift Lists -->
+        <div id="gift-accordion-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: MEALS TAB -->
+    <section id="tab-meals" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">🍽️ <strong>Meals Planner</strong></h3>
+            <p class="text-xs text-stone-400 font-medium">Customizable meal headings including cheat meals & other options.</p>
+          </div>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Nutrition Hub</span>
+        </div>
+
+        <!-- Add Meal Option Form -->
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-3 shadow-sm">
+          <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading">Add Meal Option</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="meal-category-select" class="px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+              <option value="Protein Meals">💪 Protein Meals</option>
+              <option value="Pre-Workout">⚡ Pre-Workout</option>
+              <option value="Post-Workout">🔋 Post-Workout</option>
+              <option value="Healthy Snacks">🥗 Healthy Snacks</option>
+              <option value="Comfort Food">🍲 Comfort Food</option>
+              <option value="Cheat Meal">🍕 Cheat Meal</option>
+              <option value="Other Option">✨ Other Option</option>
+            </select>
+            <input type="text" id="meal-item-input" placeholder="Meal option (e.g., Pizza, Pasta)..." class="px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          </div>
+          <button onclick="addMealOption()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-xl font-semibold transition text-sm shadow-sm">
+            + Add Meal Option
+          </button>
+        </div>
+
+        <!-- Meal Categories Container -->
+        <div id="meal-categories-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: TAROT SANCTUARY -->
+    <section id="tab-tarot" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-xl mx-auto space-y-6 text-center shadow-md">
+        <div>
+          <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">🔮 <strong>Tarot Sanctuary</strong></h3>
+          <p class="text-xs text-stone-400 mt-1 font-medium">Your daily tarot reading. Pull your cards for today—new options await each day!</p>
+        </div>
+
+        <div class="space-y-2 text-left bg-stone-50 dark:bg-stone-900/50 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <label class="text-xs font-bold text-stone-700 dark:text-stone-300">1.🔮:</label>
+          <input type="text" id="tarot-question-input" placeholder="What guidance do I need right now regarding...?" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+        </div>
+
+        <div class="space-y-2 text-left bg-stone-50 dark:bg-stone-900/50 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <label class="text-xs font-bold text-stone-700 dark:text-stone-300">2. Choose Your Area of Focus:</label>
+          <select id="tarot-focus" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+            <option value="love">💖 Love & Relationships</option>
+            <option value="money">💰 Money & Career</option>
+            <option value="overall">✨ Overall Guidance</option>
+          </select>
+        </div>
+
+        <div class="space-y-2 text-left bg-stone-50 dark:bg-stone-900/50 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">
+          <label class="text-xs font-bold text-stone-700 dark:text-stone-300">3. Choose Number of Cards to Pull:</label>
+          <select id="tarot-spread" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-sm font-semibold text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+            <option value="1">1 Card</option>
+            <option value="2">2 Cards</option>
+            <option value="3">3-Card Spread</option>
+            <option value="4">4 Cards</option>
+            <option value="5">5-Card Spread</option>
+          </select>
+        </div>
+
+        <button id="tarot-pull-btn" onclick="drawTarotSpread()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-2xl font-semibold transition text-sm shadow-sm">
+          ✨ Pull Cards for Today & Decode
+        </button>
+
+        <div id="tarot-spread-results" class="hidden space-y-4 pt-4 border-t border-stone-200 dark:border-stone-800 text-left">
+          <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading text-center" id="tarot-result-heading">Your Reading Deck for Today</h4>
+          <div id="tarot-cards-container" class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-5 gap-3 justify-center"></div>
+          
+          <div class="bg-stone-50 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-5 rounded-2xl space-y-3 shadow-sm">
+            <h5 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading flex items-center gap-1.5">
+              <span>📜</span> <strong>Deep Deck Decoding & Guidance</strong>
+            </h5>
+            <div id="tarot-detailed-interpretation" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed font-medium space-y-2"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 9: SKINCARE ROUTINE -->
+    <section id="tab-skincare" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">🧴 <strong>Skincare Routine</strong></h3>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Glow Hub</span>
+        </div>
+
+        <!-- Weekly Routine Section -->
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-5 rounded-2xl space-y-4 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h4 class="text-sm font-bold text-stone-800 dark:text-stone-100 font-heading">🗓️ Weekly Skincare Routine</h4>
+            <span class="text-xs bg-pink-100 dark:bg-pink-950 text-pink-600 dark:text-pink-300 px-3 py-1 rounded-full font-semibold shadow-sm">AM & PM Steps</span>
+          </div>
+
+          <div id="skincare-days-container" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 10: SEPARATED EXPIRY TRACKER -->
+    <section id="tab-expiry" class="hidden space-y-6">
+      <div class="glass-card p-8 rounded-3xl max-w-2xl mx-auto space-y-6 shadow-md">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-bold text-stone-800 dark:text-stone-100 font-heading">⏳ <strong>Product Expiry Tracker</strong></h3>
+          <span class="text-xs bg-pink-50 dark:bg-pink-950/50 text-pink-600 dark:text-pink-400 font-semibold px-3 py-1 rounded-full border border-pink-100 dark:border-pink-900/40 shadow-sm">Shelf Life</span>
+        </div>
+
+        <div class="bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-5 rounded-2xl space-y-4 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="expiry-name" placeholder="Product name (e.g., Vitamin C Serum)..." class="px-4 py-3 rounded-2xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 sm:col-span-2 shadow-sm">
+            <input type="date" id="expiry-date" class="px-3.5 py-3 rounded-2xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-200 shadow-sm">
+          </div>
+          <button onclick="addExpiryItem()" class="w-full bg-[#E07A93] hover:bg-[#cf6882] text-white py-3.5 rounded-2xl font-semibold transition text-sm shadow-sm">
+            + Add Product Expiry
+          </button>
+
+          <div class="pt-2">
+            <h5 class="text-sm font-bold text-stone-700 dark:text-stone-300 font-heading mb-2">Tracked Products (Sorted by Sooner Expiry)</h5>
+            <ul id="expiry-list" class="space-y-2"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const TODAY_KEY = new Date().toISOString().split('T')[0];
+    let currentCalYear = new Date().getFullYear();
+    let currentCalMonth = new Date().getMonth();
+    let selectedCalendarDate = TODAY_KEY;
+
+    function init() {
+      document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('expense-date-input').value = TODAY_KEY;
+      
+      const savedCurrency = localStorage.getItem('client_currency') || '₹';
+      document.getElementById('currency-select').value = savedCurrency;
+
+      initTheme();
+      loadGreeting();
+      loadSpaceName();
+      loadCompanion();
+      loadDailyWater();
+      renderTodos();
+      renderExpenses();
+      renderStudyTasks();
+      renderWishlist();
+      renderGiftsList();
+      renderMealsList();
+      renderSkincareRoutine();
+      renderDashboardSkincare();
+      renderExpiryList();
+      checkExistingTarotPull();
+    }
+
+    // --- Minimalist Sun/Moon Theme Logic ---
+    function initTheme() {
+      const savedTheme = localStorage.getItem('client_theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-icon').innerText = '☀️';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-icon').innerText = '🌙';
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      if (isDark) {
+        localStorage.setItem('client_theme', 'dark');
+        document.getElementById('theme-icon').innerText = '☀️';
+      } else {
+        localStorage.setItem('client_theme', 'light');
+        document.getElementById('theme-icon').innerText = '🌙';
+      }
+    }
+
+    // --- Dynamic Greeting Logic ---
+    function loadGreeting() {
+      const hour = new Date().getHours();
+      let greeting = "Hello, Gorgeous";
+      let sub = "Hope you have a wonderfully productive and cozy day ahead. ✨";
+
+      if (hour >= 12 && hour < 17) {
+        greeting = "Hello, Gorgeous";
+        sub = "Taking a little pause? Keep up your amazing energy today. ☕";
+      } else if (hour >= 17) {
+        greeting = "Hello, Gorgeous";
+        sub = "Time to wind down, reflect, and celebrate everything you got done today. 🌙";
+      }
+
+      document.getElementById('greeting-text').innerText = greeting;
+      document.getElementById('greeting-sub').innerText = sub;
+    }
+
+    // --- Space Title Customization ---
+    function loadSpaceName() {
+      const saved = localStorage.getItem('client_space_name') || 'My Personal Space 🩰';
+      document.getElementById('space-title-display').innerText = saved;
+      document.getElementById('page-title').innerText = saved.replace(/[^\w\s]/gi, '').trim() || 'Personal Space';
+    }
+
+    function enableSpaceNameEdit() {
+      const current = document.getElementById('space-title-display').innerText;
+      document.getElementById('space-title-input').value = current;
+      document.getElementById('space-title-display').classList.add('hidden');
+      document.getElementById('space-title-edit').classList.remove('hidden');
+    }
+
+    function saveSpaceName() {
+      const input = document.getElementById('space-title-input').value.trim();
+      const newName = input || 'My Personal Space 🩰';
+      localStorage.setItem('client_space_name', newName);
+      document.getElementById('space-title-display').innerText = newName;
+      document.getElementById('page-title').innerText = newName.replace(/[^\w\s]/gi, '').trim() || 'Personal Space';
+      document.getElementById('space-title-edit').classList.add('hidden');
+      document.getElementById('space-title-display').classList.remove('hidden');
+    }
+
+    // --- Tab Navigation System ---
+    const allTabs = ['dashboard', 'focus', 'wellness', 'finance', 'notes', 'academics', 'wishlist', 'gifts', 'meals', 'tarot', 'skincare', 'expiry'];
+
+    function switchTab(tabId) {
+      allTabs.forEach(t => {
+        const section = document.getElementById(`tab-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (section) section.classList.add('hidden');
+        if (nav) {
+          nav.classList.remove('active');
+          nav.classList.add('text-stone-600', 'dark:text-stone-400', 'hover:bg-pink-50/60', 'dark:hover:bg-stone-800');
+        }
+      });
+      const activeSection = document.getElementById(`tab-${tabId}`);
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.classList.remove('text-stone-600', 'dark:text-stone-400', 'hover:bg-pink-50/60', 'dark:hover:bg-stone-800');
+      }
+      if (tabId === 'dashboard') {
+        renderDashboardSkincare();
+      }
+    }
+
+    // --- Animal Companion Logic ---
+    function loadCompanion() {
+      const savedName = localStorage.getItem('client_companion_name') || 'Barnaby';
+      const savedType = localStorage.getItem('client_companion_type') || '🐻';
+      document.getElementById('companion-name').innerText = savedName;
+      document.getElementById('animal-avatar').innerText = savedType;
+      document.getElementById('animal-select').value = savedType;
+    }
+
+    function changeAnimalType() {
+      const type = document.getElementById('animal-select').value;
+      document.getElementById('animal-avatar').innerText = type;
+      localStorage.setItem('client_companion_type', type);
+    }
+
+    function enableCompanionEdit() {
+      const current = document.getElementById('companion-name').innerText;
+      document.getElementById('companion-input').value = current;
+      document.getElementById('companion-display').classList.add('hidden');
+      document.getElementById('companion-edit').classList.remove('hidden');
+    }
+
+    function saveCompanionName() {
+      const input = document.getElementById('companion-input').value.trim();
+      const newName = input || 'Barnaby';
+      localStorage.setItem('client_companion_name', newName);
+      document.getElementById('companion-name').innerText = newName;
+      document.getElementById('companion-edit').classList.add('hidden');
+      document.getElementById('companion-display').classList.remove('hidden');
+    }
+
+    function interactCompanion(type) {
+      const name = document.getElementById('companion-name').innerText;
+      const box = document.getElementById('companion-dialogue');
+      if (type === 'pet') {
+        box.innerText = `*${name} purrs happily and nudges your hand!* 🐾`;
+        confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 } });
+      } else {
+        box.innerText = `*${name} happily munches on the treat! Yummy.* 🍯`;
+      }
+    }
+
+    // --- Water Tracker Logic ---
+    function getHistoryData() {
+      return JSON.parse(localStorage.getItem('client_water_history')) || {};
+    }
+
+    function loadDailyWater() {
+      const history = getHistoryData();
+      const count = history[TODAY_KEY] || 0;
+      updateWaterUI(count);
+      calculateStreak(history);
+    }
+
+    function addGlass() {
+      const history = getHistoryData();
+      let current = history[TODAY_KEY] || 0;
+      if (current < 8) {
+        current++;
+        history[TODAY_KEY] = current;
+        localStorage.setItem('client_water_history', JSON.stringify(history));
+        if (current === 8) confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
+        updateWaterUI(current);
+        calculateStreak(history);
+      }
+    }
+
+    function resetWater() {
+      const history = getHistoryData();
+      history[TODAY_KEY] = 0;
+      localStorage.setItem('client_water_history', JSON.stringify(history));
+      updateWaterUI(0);
+      calculateStreak(history);
+    }
+
+    function updateWaterUI(count) {
+      document.getElementById('water-count').innerText = `${count} / 8 Glasses`;
+      const percentage = (count / 8) * 100;
+      document.getElementById('water-fill-bar').style.height = `${percentage}%`;
+      document.getElementById('jar-percentage').innerText = percentage > 0 ? `${Math.round(percentage)}%` : '';
+
+      document.getElementById('quick-water-count').innerText = `${count} / 8 Glasses`;
+      document.getElementById('quick-water-fill').style.height = `${percentage}%`;
+    }
+
+    function calculateStreak(history) {
+      let streak = 0;
+      let d = new Date();
+      while (true) {
+        const key = d.toISOString().split('T')[0];
+        if (history[key] >= 8) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else if (key === TODAY_KEY) {
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      document.getElementById('water-streak').innerText = `${streak} Day Streak`;
+    }
+
+    // --- Task List Logic ---
+    let todos = JSON.parse(localStorage.getItem('client_todos')) || [
+      { id: 1, text: "Review daily schedule & goals", completed: false }
+    ];
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      list.innerHTML = '';
+      let completedCount = 0;
+      todos.forEach(todo => {
+        if (todo.completed) completedCount++;
+        const li = document.createElement('li');
+        li.className = "flex items-center justify-between p-3.5 rounded-2xl bg-stone-50/80 dark:bg-stone-800/80 border border-stone-100 dark:border-stone-700/50 text-sm shadow-sm";
+        li.innerHTML = `
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${todo.completed ? 'checked' : ''} onclick="toggleTodo(${todo.id})" class="accent-[#E07A93] h-4 w-4 rounded cursor-pointer">
+            <span class="${todo.completed ? 'line-through text-stone-300 dark:text-stone-600' : 'text-stone-700 dark:text-stone-200'} font-medium">${escapeHtml(todo.text)}</span>
+          </div>
+          <button onclick="deleteTodo(${todo.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 dark:hover:text-stone-400 px-2">✕</button>
+        `;
+        list.appendChild(li);
+      });
+      document.getElementById('task-stats').innerText = `${completedCount}/${todos.length} Done`;
+      localStorage.setItem('client_todos', JSON.stringify(todos));
+    }
+
+    function addTodo() {
+      const input = document.getElementById('todo-input');
+      const text = input.value.trim();
+      if (text) {
+        todos.push({ id: Date.now(), text: text, completed: false });
+        input.value = '';
+        renderTodos();
+      }
+    }
+
+    function toggleTodo(id) {
+      todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      renderTodos();
+    }
+
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      renderTodos();
+    }
+
+    // --- Finance & Calendar Tracking ---
+    let expenses = JSON.parse(localStorage.getItem('client_expenses')) || [];
+
+    function changeCurrency() {
+      const cur = document.getElementById('currency-select').value;
+      localStorage.setItem('client_currency', cur);
+      renderExpenses();
+    }
+
+    function getCurrencySymbol() {
+      return localStorage.getItem('client_currency') || '₹';
+    }
+
+    function changeMonth(dir) {
+      currentCalMonth += dir;
+      if (currentCalMonth > 11) {
+        currentCalMonth = 0;
+        currentCalYear++;
+      } else if (currentCalMonth < 0) {
+        currentCalMonth = 11;
+        currentCalYear--;
+      }
+      renderCalendar();
+    }
+
+    function renderExpenses() {
+      const list = document.getElementById('expense-list');
+      list.innerHTML = '';
+      const curSym = getCurrencySymbol();
+      
+      let total = 0;
+      expenses.forEach(item => {
+        total += item.amount;
+        const li = document.createElement('li');
+        li.className = "flex items-center justify-between p-3.5 rounded-2xl bg-stone-50/80 dark:bg-stone-800/80 border border-stone-100 dark:border-stone-700/50 text-sm shadow-sm";
+        li.innerHTML = `
+          <div class="flex flex-col">
+            <span class="font-medium text-stone-700 dark:text-stone-200">${escapeHtml(item.desc)}</span>
+            <span class="text-xs text-stone-400">${item.date || 'No Date'}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-stone-800 dark:text-stone-100">${curSym}${item.amount}</span>
+            <button onclick="deleteExpense(${item.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 dark:hover:text-stone-400 text-sm px-2">✕</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      document.getElementById('net-balance').innerText = `Total: ${curSym}${total}`;
+      localStorage.setItem('client_expenses', JSON.stringify(expenses));
+
+      renderCalendar();
+      updateInsights(total, curSym);
+    }
+
+    function renderCalendar() {
+      const title = document.getElementById('cal-month-title');
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+      const curSym = getCurrencySymbol();
+
+      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      title.innerText = `${monthNames[currentCalMonth]} ${currentCalYear}`;
+
+      const firstDayIndex = new Date(currentCalYear, currentCalMonth, 1).getDay();
+      const totalDays = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
+
+      const expenseMap = {};
+      expenses.forEach(e => {
+        if (!e.date) return;
+        if (!expenseMap[e.date]) expenseMap[e.date] = 0;
+        expenseMap[e.date] += e.amount;
+      });
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        const emptyDiv = document.createElement('div');
+        grid.appendChild(emptyDiv);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const mStr = String(currentCalMonth + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const dateKey = `${currentCalYear}-${mStr}-${dStr}`;
+
+        const dayDiv = document.createElement('div');
+        dayDiv.className = `cal-day border border-stone-200/80 dark:border-stone-700/60 bg-white dark:bg-stone-800 shadow-sm ${dateKey === selectedCalendarDate ? 'active-day border-[#E07A93]' : ''}`;
+        
+        const dayTotal = expenseMap[dateKey] || 0;
+        dayDiv.innerHTML = `
+          <span class="font-bold text-stone-700 dark:text-stone-200">${day}</span>
+          ${dayTotal > 0 ? `<span class="text-xs ${dateKey === selectedCalendarDate ? 'text-pink-100' : 'text-emerald-600 dark:text-emerald-400'} font-semibold">${curSym}${dayTotal}</span>` : ''}
+        `;
+
+        dayDiv.onclick = () => {
+          selectedCalendarDate = dateKey;
+          renderCalendar();
+          renderSelectedDayBreakdown();
+        };
+
+        grid.appendChild(dayDiv);
+      }
+
+      renderSelectedDayBreakdown();
+    }
+
+    function renderSelectedDayBreakdown() {
+      const label = document.getElementById('selected-day-label');
+      const amountEl = document.getElementById('selected-day-amount');
+      const listEl = document.getElementById('selected-day-list');
+      listEl.innerHTML = '';
+      const curSym = getCurrencySymbol();
+
+      label.innerText = `Expenses on ${selectedCalendarDate}`;
+      const dayItems = expenses.filter(e => e.date === selectedCalendarDate);
+      let dayTotal = 0;
+
+      if (dayItems.length === 0) {
+        listEl.innerHTML = `<li class="text-xs text-stone-400 italic">No expenses recorded for this date.</li>`;
+      } else {
+        dayItems.forEach(item => {
+          dayTotal += item.amount;
+          const li = document.createElement('li');
+          li.className = "flex justify-between items-center bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 p-2.5 rounded-xl text-sm shadow-sm";
+          li.innerHTML = `
+            <span class="text-stone-700 dark:text-stone-200 font-medium">${escapeHtml(item.desc)}</span>
+            <span class="font-bold text-stone-800 dark:text-stone-100">${curSym}${item.amount}</span>
+          `;
+          listEl.appendChild(li);
+        });
+      }
+      amountEl.innerText = `${curSym}${dayTotal}`;
+    }
+
+    function updateInsights(total, curSym) {
+      const insightsEl = document.getElementById('finance-insights');
+      if (expenses.length === 0) {
+        insightsEl.innerText = "No spending recorded yet. Add your expenses to see daily averages and totals!";
+        return;
+      }
+
+      const uniqueDays = new Set(expenses.map(e => e.date)).size || 1;
+      const dailyAvg = Math.round(total / uniqueDays);
+      let highest = expenses.reduce((prev, current) => (prev.amount > current.amount) ? prev : current);
+
+      insightsEl.innerHTML = `
+        You have logged <b>${expenses.length}</b> expense transaction(s) totaling <b>${curSym}${total}</b> over the past year.<br>
+        • Average spending per active day: <b>${curSym}${dailyAvg}</b><br>
+        • Largest single entry: <b>${escapeHtml(highest.desc)} (${curSym}${highest.amount})</b>
+      `;
+    }
+
+    function addExpense() {
+      const dateInput = document.getElementById('expense-date-input');
+      const descInput = document.getElementById('money-desc');
+      const amountInput = document.getElementById('money-amount');
+      
+      const dateVal = dateInput.value || TODAY_KEY;
+      const desc = descInput.value.trim() || "Expense";
+      const rawAmount = amountInput.value.trim();
+
+      if (!rawAmount) return;
+
+      let calculatedAmount = 0;
+      try {
+        const sanitized = rawAmount.replace(/[^0-9+\-*/().]/g, '');
+        calculatedAmount = Function('"use strict";return (' + sanitized + ')')();
+      } catch (err) {
+        alert("Invalid calculation format! Please enter numbers like 100+200.");
+        return;
+      }
+
+      if (!isNaN(calculatedAmount) && calculatedAmount > 0) {
+        expenses.push({ id: Date.now(), date: dateVal, desc: desc, amount: calculatedAmount });
+        descInput.value = '';
+        amountInput.value = '';
+        renderExpenses();
+      } else {
+        alert("Please enter a valid amount greater than 0.");
+      }
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(e => e.id !== id);
+      renderExpenses();
+    }
+
+    // --- Mind Release Journal Logic ---
+    const journalPrompts = [
+      "What is one heavy thing you can put down for the rest of today?",
+      "What went surprisingly well this week, even if it was tiny?",
+      "If your mind was a cluttered room right now, which corner needs tidying first?",
+      "What is something you're currently overthinking that won't matter a month from now?",
+      "What is one small boundary or comfort you can give yourself right now?",
+      "If you could whisper one kind sentence to yourself at this exact moment, what would it be?"
+    ];
+
+    function generateJournalPrompt() {
+      const rand = journalPrompts[Math.floor(Math.random() * journalPrompts.length)];
+      document.getElementById('journal-prompt-text').innerText = `💡 Prompt: "${rand}"`;
+    }
+
+    function wipeOffJournal() {
+      const textarea = document.getElementById('journal-input');
+      textarea.value = '';
+      confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+      alert("Slate wiped clean! Your thoughts have been fully released and left behind.");
+    }
+
+    // --- Study Prep Logic ---
+    let studyTasks = JSON.parse(localStorage.getItem('client_study')) || [
+      { id: 1, text: "General tasks or study targets practice", completed: false }
+    ];
+
+    function renderStudyTasks() {
+      const list = document.getElementById('study-list');
+      list.innerHTML = '';
+      studyTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = "flex items-center justify-between p-3.5 rounded-2xl bg-stone-50/80 dark:bg-stone-800/80 border border-stone-100 dark:border-stone-700/50 text-sm shadow-sm";
+        li.innerHTML = `
+          <div class="flex items-center gap-3">
+            <input type="checkbox" ${task.completed ? 'checked' : ''} onclick="toggleStudy(${task.id})" class="accent-indigo-400 h-4 w-4 rounded cursor-pointer">
+            <span class="${task.completed ? 'line-through text-stone-300 dark:text-stone-600' : 'text-stone-700 dark:text-stone-200'} font-medium">${escapeHtml(task.text)}</span>
+          </div>
+          <button onclick="deleteStudy(${task.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 dark:hover:text-stone-400 px-2">✕</button>
+        `;
+        list.appendChild(li);
+      });
+      localStorage.setItem('client_study', JSON.stringify(studyTasks));
+    }
+
+    function addStudyTask() {
+      const input = document.getElementById('study-input');
+      const text = input.value.trim();
+      if (text) {
+        studyTasks.push({ id: Date.now(), text: text, completed: false });
+        input.value = '';
+        renderStudyTasks();
+      }
+    }
+
+    function toggleStudy(id) {
+      studyTasks = studyTasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      renderStudyTasks();
+    }
+
+    function deleteStudy(id) {
+      studyTasks = studyTasks.filter(t => t.id !== id);
+      renderStudyTasks();
+    }
+
+    // --- Wishlist Logic ---
+    let wishlist = JSON.parse(localStorage.getItem('client_wishlist')) || [
+      { id: 1, category: 'home', name: "Emergency Torch", link: "" },
+      { id: 2, category: 'makeup', name: "Sephora Palette", link: "" }
+    ];
+
+    const categories = ['makeup', 'clothing', 'home', 'accessories', 'study', 'other'];
+
+    function renderWishlist() {
+      categories.forEach(cat => {
+        const listEl = document.getElementById(`list-${cat}`);
+        const countEl = document.getElementById(`count-${cat}`);
+        listEl.innerHTML = '';
+
+        const itemsInCat = wishlist.filter(w => w.category === cat);
+        countEl.innerText = itemsInCat.length;
+
+        if (itemsInCat.length === 0) {
+          listEl.innerHTML = `<li class="text-xs text-stone-400 italic px-1">No items here yet.</li>`;
+        } else {
+          itemsInCat.forEach(item => {
+            const li = document.createElement('li');
+            li.className = "flex items-center justify-between p-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 text-sm shadow-sm";
+            
+            let linkDisplay = '';
+            if (item.link && item.link.trim() !== '') {
+              let formattedUrl = item.link.trim();
+              if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+                formattedUrl = 'https://' + formattedUrl;
+              }
+              linkDisplay = `<a href="${escapeHtml(formattedUrl)}" target="_blank" rel="noopener noreferrer" class="text-pink-500 dark:text-pink-400 font-semibold underline ml-2 text-xs hover:text-pink-600">🔗 Open Link</a>`;
+            }
+
+            li.innerHTML = `
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-stone-800 dark:text-stone-100">${escapeHtml(item.name)}</span>
+                ${linkDisplay}
+              </div>
+              <button onclick="deleteWishlistItem(${item.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 dark:hover:text-stone-400 px-2 text-sm">✕</button>
+            `;
+            listEl.appendChild(li);
+          });
+        }
+      });
+      localStorage.setItem('client_wishlist', JSON.stringify(wishlist));
+    }
+
+    function addWishlistItem() {
+      const catInput = document.getElementById('wishlist-category');
+      const nameInput = document.getElementById('wishlist-name');
+      const linkInput = document.getElementById('wishlist-link');
+      
+      const category = catInput.value;
+      const name = nameInput.value.trim();
+      const link = linkInput.value.trim();
+
+      if (name) {
+        wishlist.push({ id: Date.now(), category: category, name: name, link: link });
+        nameInput.value = '';
+        linkInput.value = '';
+        renderWishlist();
+      }
+    }
+
+    function deleteWishlistItem(id) {
+      wishlist = wishlist.filter(w => w.id !== id);
+      renderWishlist();
+    }
+
+    // --- GIFT OPTIONS SECTION LOGIC ---
+    let giftOptionsData = JSON.parse(localStorage.getItem('client_gift_options')) || [
+      { id: 1, person: "Sarah", gifts: [{ text: "Perfume", link: "" }, { text: "Custom Tote Bag", link: "" }] },
+      { id: 2, person: "Alex", gifts: [{ text: "Gourmet Coffee Box", link: "" }] }
+    ];
+
+    function renderGiftsList() {
+      const container = document.getElementById('gift-accordion-container');
+      container.innerHTML = '';
+
+      if (giftOptionsData.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-stone-400 italic bg-stone-50/70 dark:bg-stone-900/50 rounded-2xl border border-stone-200/80 dark:border-stone-800 shadow-sm">No gift options added yet. Add a person name and gift ideas above!</div>`;
+        return;
+      }
+
+      giftOptionsData.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = "bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-3 shadow-sm";
+
+        let giftListHtml = '';
+        if (!entry.gifts || entry.gifts.length === 0) {
+          giftListHtml = `<li class="text-xs text-stone-400 italic">No gifts added yet for this person.</li>`;
+        } else {
+          entry.gifts.forEach((giftObj, idx) => {
+            let giftText = typeof giftObj === 'string' ? giftObj : giftObj.text;
+            let giftLink = typeof giftObj === 'object' && giftObj.link ? giftObj.link.trim() : '';
+            
+            let linkDisplay = '';
+            if (giftLink !== '') {
+              let formattedUrl = giftLink;
+              if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+                formattedUrl = 'https://' + formattedUrl;
+              }
+              linkDisplay = `<a href="${escapeHtml(formattedUrl)}" target="_blank" rel="noopener noreferrer" class="text-pink-500 dark:text-pink-400 font-semibold underline ml-2 text-xs hover:text-pink-600">🔗 Open Link</a>`;
+            }
+
+            giftListHtml += `
+              <li class="flex items-center justify-between bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 p-2.5 rounded-xl text-sm shadow-sm">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="font-medium text-stone-700 dark:text-stone-200">🎁 ${escapeHtml(giftText)}</span>
+                  ${linkDisplay}
+                </div>
+                <button onclick="deleteSingleGift(${entry.id}, ${idx})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 text-xs px-2">✕</button>
+              </li>
+            `;
+          });
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h4 class="text-base font-bold text-stone-800 dark:text-stone-100 font-heading">👤 ${escapeHtml(entry.person)}</h4>
+            <button onclick="deletePersonGifts(${entry.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 text-xs px-2">✕ Delete Person</button>
+          </div>
+          <ul class="space-y-2 pl-2">
+            ${giftListHtml}
+          </ul>
+        `;
+        container.appendChild(card);
+      });
+
+      localStorage.setItem('client_gift_options', JSON.stringify(giftOptionsData));
+    }
+
+    function addGiftOption() {
+      const personInput = document.getElementById('gift-person-name');
+      const ideaInput = document.getElementById('gift-idea-text');
+      const linkInput = document.getElementById('gift-link-input');
+
+      const personName = personInput.value.trim();
+      const giftText = ideaInput.value.trim();
+      const giftLink = linkInput ? linkInput.value.trim() : '';
+
+      if (!personName || !giftText) {
+        alert("Please enter both Person Name and Gift Idea!");
+        return;
+      }
+
+      let existingPerson = giftOptionsData.find(g => g.person.toLowerCase() === personName.toLowerCase());
+      if (existingPerson) {
+        existingPerson.gifts.push({ text: giftText, link: giftLink });
+      } else {
+        giftOptionsData.push({
+          id: Date.now(),
+          person: personName,
+          gifts: [{ text: giftText, link: giftLink }]
+        });
+      }
+
+      personInput.value = '';
+      ideaInput.value = '';
+      if (linkInput) linkInput.value = '';
+      renderGiftsList();
+    }
+
+    function deleteSingleGift(personId, giftIndex) {
+      let personEntry = giftOptionsData.find(g => g.id === personId);
+      if (personEntry) {
+        personEntry.gifts.splice(giftIndex, 1);
+        if (personEntry.gifts.length === 0) {
+          giftOptionsData = giftOptionsData.filter(g => g.id !== personId);
+        }
+        renderGiftsList();
+      }
+    }
+
+    function deletePersonGifts(personId) {
+      giftOptionsData = giftOptionsData.filter(g => g.id !== personId);
+      renderGiftsList();
+    }
+
+    // --- MEALS TAB LOGIC ---
+    let mealsData = JSON.parse(localStorage.getItem('client_meals_data')) || [
+      { id: 1, category: "Protein Meals", options: ["Grilled Chicken Breast", "Paneer Tikka Bowl", "Egg White Omelette"] },
+      { id: 2, category: "Pre-Workout", options: ["Banana & Peanut Butter Toast", "Black Coffee & Rice Cakes"] },
+      { id: 3, category: "Post-Workout", options: ["Whey Protein Shake", "Greek Yogurt with Berries"] },
+      { id: 4, category: "Healthy Snacks", options: ["Granola Bar", "Mixed Nuts"] },
+      { id: 5, category: "Comfort Food", options: ["Dumplings", "Chicken Soup"] },
+      { id: 6, category: "Cheat Meal", options: ["Wood-fired Pizza", "Cheeseburger & Fries"] },
+      { id: 7, category: "Other Option", options: ["Homemade Smoothie Bowl"] }
+    ];
+
+    function renderMealsList() {
+      const container = document.getElementById('meal-categories-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      mealsData.forEach(catEntry => {
+        const card = document.createElement('div');
+        card.className = "bg-stone-50/70 dark:bg-stone-900/50 border border-stone-200/80 dark:border-stone-800 p-4 rounded-2xl space-y-3 shadow-sm";
+
+        let optionsHtml = '';
+        if (!catEntry.options || catEntry.options.length === 0) {
+          optionsHtml = `<li class="text-xs text-stone-400 italic">No meal options added under this heading yet.</li>`;
+        } else {
+          catEntry.options.forEach((optText, idx) => {
+            optionsHtml += `
+              <li class="flex items-center justify-between bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 p-2.5 rounded-xl text-sm shadow-sm">
+                <span class="font-medium text-stone-700 dark:text-stone-200">🍽️ ${escapeHtml(optText)}</span>
+                <button onclick="deleteMealOption(${catEntry.id}, ${idx})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 text-xs px-2">✕</button>
+              </li>
+            `;
+          });
+        }
+
+        card.innerHTML = `
+          <h4 class="text-base font-bold text-stone-800 dark:text-stone-100 font-heading">📌 <strong>${escapeHtml(catEntry.category)}</strong></h4>
+          <ul class="space-y-2 pl-2">
+            ${optionsHtml}
+          </ul>
+        `;
+        container.appendChild(card);
+      });
+
+      localStorage.setItem('client_meals_data', JSON.stringify(mealsData));
+    }
+
+    function addMealOption() {
+      const catSelect = document.getElementById('meal-category-select');
+      const itemInput = document.getElementById('meal-item-input');
+
+      const categoryName = catSelect.value;
+      const optionText = itemInput.value.trim();
+
+      if (!optionText) {
+        alert("Please enter a meal option!");
+        return;
+      }
+
+      let targetCategory = mealsData.find(m => m.category === categoryName);
+      if (targetCategory) {
+        targetCategory.options.push(optionText);
+      } else {
+        mealsData.push({
+          id: Date.now(),
+          category: categoryName,
+          options: [optionText]
+        });
+      }
+
+      itemInput.value = '';
+      renderMealsList();
+    }
+
+    function deleteMealOption(catId, optionIndex) {
+      let targetCategory = mealsData.find(m => m.id === catId);
+      if (targetCategory) {
+        targetCategory.options.splice(optionIndex, 1);
+        renderMealsList();
+      }
+    }
+
+    // --- Tarot Sanctuary Logic (Authentic Tarot Deck & Meanings with Upright/Reversed & Saved for a Day) ---
+    const tarotDeck = [
+      { name: "The Fool", symbol: "🎒", up: "New beginnings, boundless potential, innocent optimism, spontaneity, and taking a leap of faith into unknown adventures.", rev: "Naivety, foolish risk-taking, recklessness, holding back out of fear, or poor planning." },
+      { name: "The Magician", symbol: "🪄", up: "Manifestation, resourcefulness, power, inspired action, skill, and turning your grandest visions into tangible reality.", rev: "Illusion, manipulation, wasted talent, deceit, or lacking direction and execution." },
+      { name: "The High Priestess", symbol: "🌙", up: "Deep intuition, sacred inner knowledge, divine mystery, subconscious wisdom, and trusting your inner voice above all.", rev: "Ignored intuition, blocked inner wisdom, suppressed feelings, or hidden superficial secrets." },
+      { name: "The Empress", symbol: "👑", up: "Abundance, luxurious comfort, extreme nurturing warmth, fertility, maternal care, creativity, and deep harmony with nature.", rev: "Creative block, dependency on others, emptiness, smothering energy, or neglecting self-care." },
+      { name: "The Emperor", symbol: "🏛️", up: "Authority, solid structure, unwavering stability, disciplined leadership, strategic control, and laying unbreakable foundations.", rev: "Tyranny, rigidity, abuse of power, lack of discipline, chaos, or stubborn inflexibility." },
+      { name: "The Lovers", symbol: "💞", up: "Profound soul connections, harmonious alignment of core values, meaningful partnerships, and crucial life choices made with love.", rev: "Internal conflict, misalignment of values, broken trust, hesitation, or unhealthy codependency." },
+      { name: "The Chariot", symbol: "🎠", up: "Triumphant victory, unstoppable willpower, determined momentum, fierce dedication, and overcoming obstacles through pure focus.", rev: "Lack of control, scattered direction, aggression, feeling derailed, or forced obstacles." },
+      { name: "Strength", symbol: "🦁", up: "Courage, quiet inner power, deep compassion, gentle persuasion, resilience, and mastering emotional impulses with grace.", rev: "Self-doubt, raw vulnerability, weakness, impatience, or giving in to toxic impulses." },
+      { name: "The Hermit", symbol: "🏮", up: "Soul-searching, deep introspection, retreating for clarity, finding inner guidance, wise solitude, and spiritual enlightenment.", rev: "Isolation, loneliness, withdrawal from reality, anti-social tendencies, or feeling lost." },
+      { name: "Wheel of Fortune", symbol: "🎡", up: "Good luck, destiny, positive turning points, inevitable life cycles shifting in your favor, and fortunate coincidences.", rev: "Bad luck, feeling stuck in a recurring loop, resisting necessary change, or negative karma." },
+      { name: "Justice", symbol: "⚖️", up: "Fairness, truth, cause and effect, clear legal clarity, balanced integrity, and honest accountability in all matters.", rev: "Dishonesty, unfair treatment, bias, avoiding accountability, or legal/ethical imbalance." },
+      { name: "The Hanged Man", symbol: "🙃", up: "Surrender, releasing control, gaining a brand new perspective, mindful pause, sacrifice for future gain, and patient waiting.", rev: "Stalling, needless martyrdom, stubborn resistance, inaction, or feeling stuck in limbo." },
+      { name: "Death", symbol: "🦋", up: "Profound transformation, necessary endings, shedding old skin, spiritual rebirth, and clearing the path for fresh beginnings.", rev: "Resistance to change, fear of letting go, stagnation, holding onto the past, or decay." },
+      { name: "Temperance", symbol: "🏺", up: "Divine patience, graceful balance, moderation, peaceful harmony, blending contrasting elements, and inner calm.", rev: "Imbalance, excess, clashing priorities, lack of patience, or hasty decision-making." },
+      { name: "The Devil", symbol: "⛓️", up: "Shadow self, unhealthy attachments, feeling trapped by material desires, toxic patterns, and recognizing your own chains.", rev: "Breaking free from addiction, reclaiming personal power, liberating release, and overcoming limiting beliefs." },
+      { name: "The Tower", symbol: "⚡", up: "Sudden upheaval, shattering illusions, unexpected awakening, chaotic revelation, and breaking down false structures.", rev: "Avoiding disaster, narrowly escaping crisis, delaying the inevitable, or lingering fear of collapse." },
+      { name: "The Star", symbol: "✨", up: "Renewed hope, brilliant inspiration, spiritual serenity, healing grace, optimism, and faith shining brightly after a storm.", rev: "Severe self-doubt, deep discouragement, pessimism, or feeling disconnected from your inner light." },
+      { name: "The Moon", symbol: "🐺", up: "Illusion, deep anxiety, vivid dreams, navigating uncertainty, deciphering hidden truths, and working through subconscious fears.", rev: "Uncovering deception, releasing confusion, clarity emerging from fog, or overcoming profound anxiety." },
+      { name: "The Sun", symbol: "☀️", up: "Pure joy, boundless vitality, radiant success, absolute clarity, warmth, celebration, and unbridled happiness.", rev: "Temporary gloom, minor setbacks, dimming enthusiasm, or finding it hard to see the bright side." },
+      { name: "Judgement", symbol: "📯", up: "Awakening, spiritual calling, clear self-evaluation, answering your true purpose, rebirth, and absolute absolution.", rev: "Self-doubt, harsh self-criticism, ignoring your inner call, regret, or refusing to learn from the past." },
+      { name: "The World", symbol: "🌍", up: "Completion, joyful fulfillment, achieving major life goals, successful cycles ending, wholeness, and celebration.", rev: "Unfinished business, lack of closure, delays in completion, or feeling unfulfilled despite success." },
+      { name: "Ace of Cups", symbol: "🏆", up: "Overwhelming love, deep emotional fulfillment, new divine relationships, overflowing compassion, and spiritual grace.", rev: "Blocked emotions, emotional drain, unrequited feelings, sadness, or bottled-up sensitivity." },
+      { name: "Ace of Pentacles", symbol: "🌱", up: "Tangible new financial opportunities, physical growth, career foundation, prosperity, and solid material investments.", rev: "Missed financial chances, instability, poor planning, or delayed material gains." },
+      { name: "Ten of Pentacles", symbol: "💎", up: "Long-term security, lasting wealth, family harmony, generational legacy, and deeply rooted domestic comfort.", rev: "Financial instability, family friction, broken legacy, or short-term thinking overriding safety." }
+    ];
+
+    const spreadPositionsMap = {
+      1: ["1. Direct Answer & Core Insight"],
+      2: ["1. Immediate Situation", "2. Recommended Action"],
+      3: ["1. Situation", "2. Obstacle", "3. Advice"],
+      4: ["1. Current State", "2. Hidden Challenge", "3. Action to Take", "4. Likely Outcome"],
+      5: ["1. Past Influences", "2. Present Energy", "3. Hidden Obstacle", "4. Immediate Advice", "5. Potential Outcome"]
+    };
+
+    function checkExistingTarotPull() {
+      const savedTarotPull = JSON.parse(localStorage.getItem('client_daily_tarot'));
+      if (savedTarotPull && savedTarotPull.date === TODAY_KEY) {
+        displayTarotResults(savedTarotPull.question, savedTarotPull.focus, savedTarotPull.spreadCount, savedTarotPull.drawnCards, true);
+      }
+    }
+
+    function drawTarotSpread() {
+      const savedTarotPull = JSON.parse(localStorage.getItem('client_daily_tarot'));
+      if (savedTarotPull && savedTarotPull.date === TODAY_KEY) {
+        alert("You have already pulled your tarot cards for today! Come back tomorrow for a new reading.");
+        return;
+      }
+
+      const question = document.getElementById('tarot-question-input').value.trim();
+      const focus = document.getElementById('tarot-focus').value;
+      const spreadCount = parseInt(document.getElementById('tarot-spread').value);
+
+      let shuffled = [...tarotDeck].sort(() => 0.5 - Math.random());
+      let drawnCards = shuffled.slice(0, spreadCount).map(card => ({
+        ...card,
+        isReversed: Math.random() < 0.25
+      }));
+
+      const pullData = {
+        date: TODAY_KEY,
+        question,
+        focus,
+        spreadCount,
+        drawnCards
+      };
+
+      localStorage.setItem('client_daily_tarot', JSON.stringify(pullData));
+      displayTarotResults(question, focus, spreadCount, drawnCards, false);
+    }
+
+    function displayTarotResults(question, focus, spreadCount, drawnCards, isLocked) {
+      const positions = spreadPositionsMap[spreadCount] || spreadPositionsMap[3];
+      const container = document.getElementById('tarot-cards-container');
+      const interpretationBox = document.getElementById('tarot-detailed-interpretation');
+      container.innerHTML = '';
+
+      let decodingHtml = `
+        ${question ? `<p><b>Question:</b> "${escapeHtml(question)}"</p>` : ''}
+        <p><b>Focus Area:</b> ${focus.toUpperCase()} | <b>Spread:</b> ${spreadCount}-Card Reading</p>
+        ${isLocked ? '<p class="text-xs text-pink-500 font-bold">✨ Today\'s reading is locked in and saved for the day. New tarot options will be available tomorrow!</p>' : ''}
+        <hr class="my-2 border-stone-200 dark:border-stone-800">
+      `;
+
+      drawnCards.forEach((card, idx) => {
+        const posName = positions[idx];
+
+        const cardEl = document.createElement('div');
+        cardEl.className = "bg-pink-50 dark:bg-pink-950/40 border-2 border-pink-200 dark:border-pink-900/40 rounded-2xl p-3.5 text-center flex flex-col items-center justify-center shadow-sm space-y-1 tarot-card-reveal";
+        cardEl.innerHTML = `
+          <span class="text-xs font-bold text-pink-600 dark:text-pink-400">${posName}</span>
+          <div class="text-3xl my-1">${card.symbol}</div>
+          <div class="text-xs font-bold text-stone-800 dark:text-stone-100">${card.name}</div>
+          <span class="text-[10px] bg-white dark:bg-stone-800 px-2 py-0.5 rounded-full font-semibold ${card.isReversed ? 'text-amber-600' : 'text-emerald-600'}">${card.isReversed ? 'Reversed 🔄' : 'Upright ✨'}</span>
+        `;
+        container.appendChild(cardEl);
+
+        let targetedAdvice = card.isReversed ? card.rev : card.up;
+        if (focus === 'love') {
+          targetedAdvice += " 💗";
+        } else if (focus === 'money') {
+          targetedAdvice += " 🎀";
+        } else {
+          targetedAdvice += " 🦋";
+        }
+
+        decodingHtml += `
+          <p><b>${posName} - ${card.name} (${card.isReversed ? 'Reversed' : 'Upright'}):</b> ${targetedAdvice}</p>
+        `;
+      });
+
+      interpretationBox.innerHTML = decodingHtml;
+      document.getElementById('tarot-spread-results').classList.remove('hidden');
+      
+      if (!isLocked) {
+        confetti({ particleCount: 50, spread: 70, origin: { y: 0.7 } });
+      }
+    }
+
+    // --- Skincare Routine Logic ---
+    const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    function getSkincareData() {
+      return JSON.parse(localStorage.getItem('client_skincare_routine')) || {
+        Monday: { am: ['Cleanser', 'Vitamin C', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Retinol', 'Night Cream'] },
+        Tuesday: { am: ['Cleanser', 'Niacinamide', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Hydrating Serum', 'Night Cream'] },
+        Wednesday: { am: ['Cleanser', 'Vitamin C', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Exfoliant', 'Night Cream'] },
+        Thursday: { am: ['Cleanser', 'Niacinamide', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Hydrating Serum', 'Night Cream'] },
+        Friday: { am: ['Cleanser', 'Vitamin C', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Retinol', 'Night Cream'] },
+        Saturday: { am: ['Cleanser', 'Hydrating Serum', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Face Mask', 'Night Cream'] },
+        Sunday: { am: ['Cleanser', 'Hydrating Serum', 'Moisturizer', 'Sunscreen'], pm: ['Cleanser', 'Night Cream'] }
+      };
+    }
+
+    function renderSkincareRoutine() {
+      const container = document.getElementById('skincare-days-container');
+      if (!container) return;
+      container.innerHTML = '';
+      const data = getSkincareData();
+
+      weekDays.forEach(day => {
+        const dayInfo = data[day] || { am: [], pm: [] };
+        const card = document.createElement('div');
+        card.className = "bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 p-4 rounded-xl space-y-3 shadow-sm";
+        card.innerHTML = `
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-stone-800 dark:text-stone-100 text-sm">📅 ${day}</span>
+            <button onclick="saveSkincareDay('${day}')" class="bg-[#E07A93] hover:bg-[#cf6882] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition shadow-sm">Save</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-bold text-stone-600 dark:text-stone-400">☀️ AM Steps (Comma separated):</label>
+              <input type="text" id="skin-${day}-am" value="${escapeHtml(dayInfo.am.join(', '))}" class="w-full mt-1 p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 font-medium">
+            </div>
+            <div>
+              <label class="font-bold text-stone-600 dark:text-stone-400">🌙 PM Steps (Comma separated):</label>
+              <input type="text" id="skin-${day}-pm" value="${escapeHtml(dayInfo.pm.join(', '))}" class="w-full mt-1 p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-stone-800 dark:text-stone-100 font-medium">
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function saveSkincareDay(day) {
+      const data = getSkincareData();
+      const amVal = document.getElementById(`skin-${day}-am`).value;
+      const pmVal = document.getElementById(`skin-${day}-pm`).value;
+
+      data[day] = {
+        am: amVal ? amVal.split(',').map(s => s.trim()).filter(Boolean) : [],
+        pm: pmVal ? pmVal.split(',').map(s => s.trim()).filter(Boolean) : []
+      };
+
+      localStorage.setItem('client_skincare_routine', JSON.stringify(data));
+      renderDashboardSkincare();
+      alert(`${day}'s routine updated successfully!`);
+    }
+
+    function renderDashboardSkincare() {
+      const amList = document.getElementById('dash-am-list');
+      const pmList = document.getElementById('dash-pm-list');
+      const label = document.getElementById('dashboard-today-label');
+      if (!amList || !pmList) return;
+
+      amList.innerHTML = '';
+      pmList.innerHTML = '';
+
+      const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const currentDayName = daysOfWeek[new Date().getDay()];
+      if (label) label.innerText = `${currentDayName} ✨`;
+
+      const data = getSkincareData();
+      const todayRoutine = data[currentDayName] || { am: [], pm: [] };
+
+      if (todayRoutine.am.length === 0) {
+        amList.innerHTML = `<li class="text-xs text-stone-400 italic">No AM steps logged.</li>`;
+      } else {
+        todayRoutine.am.forEach(step => {
+          const li = document.createElement('li');
+          li.className = "flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300";
+          li.innerHTML = `<input type="checkbox" class="accent-[#E07A93] h-3.5 w-3.5 rounded cursor-pointer"> <span>${escapeHtml(step)}</span>`;
+          amList.appendChild(li);
+        });
+      }
+
+      if (todayRoutine.pm.length === 0) {
+        pmList.innerHTML = `<li class="text-xs text-stone-400 italic">No PM steps logged.</li>`;
+      } else {
+        todayRoutine.pm.forEach(step => {
+          const li = document.createElement('li');
+          li.className = "flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300";
+          li.innerHTML = `<input type="checkbox" class="accent-[#E07A93] h-3.5 w-3.5 rounded cursor-pointer"> <span>${escapeHtml(step)}</span>`;
+          pmList.appendChild(li);
+        });
+      }
+    }
+
+    // --- Expiry Tracker Logic ---
+    let expiryItems = JSON.parse(localStorage.getItem('client_expiry_items')) || [
+      { id: 1, name: "Vitamin C Serum", date: "2026-10-15" }
+    ];
+
+    function renderExpiryList() {
+      const list = document.getElementById('expiry-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      expiryItems.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      if (expiryItems.length === 0) {
+        list.innerHTML = `<li class="text-xs text-stone-400 italic">No products tracked yet.</li>`;
+        return;
+      }
+
+      const today = new Date();
+      expiryItems.forEach(item => {
+        const expDate = new Date(item.date);
+        const diffTime = expDate - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        let badge = "";
+        if (diffDays < 0) {
+          badge = `<span class="text-[10px] bg-red-100 dark:bg-red-950 text-red-600 dark:text-red-300 px-2 py-0.5 rounded-full font-bold">Expired ⚠️</span>`;
+        } else if (diffDays <= 30) {
+          badge = `<span class="text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold">Expires in ${diffDays}d ⚠️</span>`;
+        } else {
+          badge = `<span class="text-[10px] bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-300 px-2 py-0.5 rounded-full font-semibold">Valid (${item.date})</span>`;
+        }
+
+        const li = document.createElement('li');
+        li.className = "flex items-center justify-between p-3 rounded-xl bg-white dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/50 text-sm shadow-sm";
+        li.innerHTML = `
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-stone-800 dark:text-stone-100">${escapeHtml(item.name)}</span>
+            ${badge}
+          </div>
+          <button onclick="deleteExpiryItem(${item.id})" class="text-stone-300 dark:text-stone-600 hover:text-stone-500 text-xs px-2">✕</button>
+        `;
+        list.appendChild(li);
+      });
+
+      localStorage.setItem('client_expiry_items', JSON.stringify(expiryItems));
+    }
+
+    function addExpiryItem() {
+      const nameInput = document.getElementById('expiry-name');
+      const dateInput = document.getElementById('expiry-date');
+
+      const name = nameInput.value.trim();
+      const date = dateInput.value;
+
+      if (!name || !date) {
+        alert("Please enter both Product Name and Expiry Date!");
+        return;
+      }
+
+      expiryItems.push({ id: Date.now(), name, date });
+      nameInput.value = '';
+      dateInput.value = '';
+      renderExpiryList();
+    }
+
+    function deleteExpiryItem(id) {
+      expiryItems = expiryItems.filter(i => i.id !== id);
+      renderExpiryList();
+    }
+
+    // --- Pomodoro Focus Timer Logic ---
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+    let isTimerRunning = false;
+    let isFocusMode = true;
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-start-btn');
+      if (isTimerRunning) {
+        clearInterval(timerInterval);
+        isTimerRunning = false;
+        btn.innerText = "Resume Focus";
+        btn.classList.replace('bg-stone-400', 'bg-amber-400');
+      } else {
+        isTimerRunning = true;
+        btn.innerText = "Pause Focus";
+        btn.classList.replace('bg-amber-400', 'bg-stone-400');
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            alert(isFocusMode ? "Focus session complete! Time for a break. 🌸" : "Break finished! Ready for another focus round?");
+            isFocusMode = !isFocusMode;
+            timerSeconds = isFocusMode ? 25 * 60 : 5 * 60;
+            document.getElementById('timer-mode').innerText = isFocusMode ? "Focus (25m)" : "Break (5m)";
+            btn.innerText = "Start Focus";
+            btn.classList.replace('bg-stone-400', 'bg-amber-400');
+            updateTimerDisplay();
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isTimerRunning = false;
+      isFocusMode = true;
+      timerSeconds = 25 * 60;
+      document.getElementById('timer-mode').innerText = "Focus (25m)";
+      const btn = document.getElementById('timer-start-btn');
+      btn.innerText = "Start Focus";
+      btn.className = "w-full bg-amber-400 hover:bg-amber-500 text-white font-semibold py-3.5 rounded-2xl transition text-sm shadow-sm";
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('timer-display').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
